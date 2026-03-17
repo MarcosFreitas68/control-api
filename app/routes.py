@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from typing import List
@@ -22,9 +23,13 @@ router = APIRouter()
 # 🔐 AUTENTICAÇÃO
 # =========================
 @router.post("/login", tags=["Autenticação"])
-async def login(data: LoginRequest, db: AsyncSession = Depends(get_db)):
 
-    result = await db.execute(select(Usuario).where(Usuario.email == data.email))
+async def login(
+    data: OAuth2PasswordRequestForm = Depends(), 
+    db: AsyncSession = Depends(get_db)
+):
+    # O OAuth2PasswordRequestForm usa 'username' em vez de 'email'
+    result = await db.execute(select(Usuario).where(Usuario.email == data.username))
     user = result.scalar_one_or_none()
 
     if not user:
